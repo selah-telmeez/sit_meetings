@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: slt-meetings
+    env: node
+    region: frankfurt
+    plan: free
+    buildCommand: "npm install && cd client && npm install && npm run build && cd .. && node database/init.js"
+    startCommand: "node server/index.js"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: ./database/slt_meetings.db
+      - key: CLIENT_URL
+        fromService:
+          type: web
+          name: slt-meetings
+          property: host

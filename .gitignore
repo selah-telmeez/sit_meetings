@@ -1,0 +1,8 @@
+node_modules/
+client/node_modules/
+client/build/
+database/*.db
+uploads/
+.env.local
+*.log
+.DS_Store
