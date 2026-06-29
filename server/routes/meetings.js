@@ -61,10 +61,10 @@ router.get('/analytics', auth(), (req, res) => {
   if (subject)  { base += ' AND m.subject = ?'; p.push(subject); }
 
   const total     = db.prepare(`SELECT COUNT(*) as n ${base}`).get(...p).n;
-  const avgAtt    = db.prepare(`SELECT AVG(a.cnt) as v FROM (SELECT COUNT(*) cnt FROM meeting_attendees att INNER JOIN meetings m ON m.id=att.meeting_id ${base.replace('FROM meetings m','FROM meetings m')} GROUP BY att.meeting_id) a`).get(...p).v || 0;
-  const avgAI     = db.prepare(`SELECT AVG(a.cnt) as v FROM (SELECT COUNT(*) cnt FROM meeting_action_items ai INNER JOIN meetings m ON m.id=ai.meeting_id ${base} GROUP BY ai.meeting_id) a`).get(...p).v || 0;
-  const openAI    = db.prepare(`SELECT COUNT(*) n FROM meeting_action_items ai INNER JOIN meetings m ON m.id=ai.meeting_id ${base} AND ai.status='Open'`).get(...p).n;
-  const doneAI    = db.prepare(`SELECT COUNT(*) n FROM meeting_action_items ai INNER JOIN meetings m ON m.id=ai.meeting_id ${base} AND ai.status='Completed'`).get(...p).n;
+  const avgAtt    = db.prepare(`SELECT AVG(a.cnt) as v FROM (SELECT COUNT(*) cnt FROM meeting_attendees att WHERE att.meeting_id IN (SELECT id ${base}) GROUP BY att.meeting_id) a`).get(...p).v || 0;
+  const avgAI     = db.prepare(`SELECT AVG(a.cnt) as v FROM (SELECT COUNT(*) cnt FROM meeting_action_items ai WHERE ai.meeting_id IN (SELECT id ${base}) GROUP BY ai.meeting_id) a`).get(...p).v || 0;
+  const openAI    = db.prepare(`SELECT COUNT(*) n FROM meeting_action_items ai WHERE ai.meeting_id IN (SELECT id ${base}) AND ai.status='Open'`).get(...p).n;
+  const doneAI    = db.prepare(`SELECT COUNT(*) n FROM meeting_action_items ai WHERE ai.meeting_id IN (SELECT id ${base}) AND ai.status='Completed'`).get(...p).n;
   const examYes   = db.prepare(`SELECT COUNT(*) n ${base} AND m.exam_shifted='Yes'`).get(...p).n;
   const capNo     = db.prepare(`SELECT COUNT(*) n ${base} AND m.capacity_hit='No'`).get(...p).n;
   const capPart   = db.prepare(`SELECT COUNT(*) n ${base} AND m.capacity_hit='Partial'`).get(...p).n;
@@ -81,9 +81,9 @@ router.get('/analytics', auth(), (req, res) => {
   const byCap     = db.prepare(`SELECT m.capacity_hit, COUNT(*) n ${base} GROUP BY m.capacity_hit`).all(...p);
   const byExam    = db.prepare(`SELECT m.exam_shifted, COUNT(*) n ${base} GROUP BY m.exam_shifted`).all(...p);
   const byBlocker = db.prepare(`SELECT m.blockers, COUNT(*) n ${base} GROUP BY m.blockers ORDER BY n DESC`).all(...p);
-  const bySection = db.prepare(`SELECT att.section, COUNT(DISTINCT att.meeting_id) meetings, COUNT(*) appearances FROM meeting_attendees att INNER JOIN meetings m ON m.id=att.meeting_id ${base} GROUP BY att.section ORDER BY appearances DESC`).all(...p);
-  const topOwners = db.prepare(`SELECT ai.owner, COUNT(*) n, SUM(ai.status='Completed') done FROM meeting_action_items ai INNER JOIN meetings m ON m.id=ai.meeting_id ${base} GROUP BY ai.owner ORDER BY n DESC LIMIT 10`).all(...p);
-  const byAI      = db.prepare(`SELECT ai.action, COUNT(*) n FROM meeting_action_items ai INNER JOIN meetings m ON m.id=ai.meeting_id ${base} GROUP BY ai.action ORDER BY n DESC`).all(...p);
+  const bySection = db.prepare(`SELECT att.section, COUNT(DISTINCT att.meeting_id) meetings, COUNT(*) appearances FROM meeting_attendees att WHERE att.meeting_id IN (SELECT id ${base}) GROUP BY att.section ORDER BY appearances DESC`).all(...p);
+  const topOwners = db.prepare(`SELECT ai.owner, COUNT(*) n, SUM(CASE WHEN ai.status='Completed' THEN 1 ELSE 0 END) done FROM meeting_action_items ai WHERE ai.meeting_id IN (SELECT id ${base}) GROUP BY ai.owner ORDER BY n DESC LIMIT 10`).all(...p);
+  const byAI      = db.prepare(`SELECT ai.action, COUNT(*) n FROM meeting_action_items ai WHERE ai.meeting_id IN (SELECT id ${base}) GROUP BY ai.action ORDER BY n DESC`).all(...p);
 
   // Cognitive balance aggregation
   const cogRaw = db.prepare(`SELECT m.cognitive_balance ${base} AND m.cognitive_balance IS NOT NULL`).all(...p);
