@@ -2100,7 +2100,6 @@ insertSetting.run('total_weeks','6');
 
 });
 seed();
-db.close();
 console.log('');
 console.log('🎉 Database ready — 151 employees loaded!');
 console.log('📁 ' + DB_PATH);
@@ -2232,3 +2231,4 @@ if (existingMeetings.n === 0) {
   seedMeetings();
   console.log('✅ 12 sample meetings seeded');
 }
+db.close();
