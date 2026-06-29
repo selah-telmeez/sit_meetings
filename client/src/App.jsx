@@ -16,6 +16,7 @@ export default function App() {
   const { user, logout } = useAuth();
   const [page, setPage] = useState('dash');
   const [lang, setLang] = useState('en');
+  const [dashKey, setDashKey] = useState(0); // ← NEW: forces dashboard remount/refetch after save
   const L = LABELS[lang];
   const ar = lang === 'ar';
 
@@ -78,8 +79,16 @@ export default function App() {
       </div>
 
       {/* ── Pages ── */}
-      {page === 'dash' && <MeetingDashboard lang={lang} />}
-      {page === 'form' && <MeetingForm lang={lang} onSaved={() => setPage('dash')} />}
+      {page === 'dash' && <MeetingDashboard lang={lang} key={dashKey} />}
+      {page === 'form' && (
+        <MeetingForm
+          lang={lang}
+          onSaved={() => {
+            setDashKey(k => k + 1); // ← forces fresh remount + data refetch
+            setPage('dash');
+          }}
+        />
+      )}
     </div>
   );
 }
