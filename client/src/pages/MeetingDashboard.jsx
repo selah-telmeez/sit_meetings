@@ -349,7 +349,7 @@ function MeetingDetail({ meeting, onClose }) {
 }
 
 // ── MAIN COMPONENT ───────────────────────────────────────────────
-export default function MeetingDashboard({ lang: propLang }) {
+export default function MeetingDashboard({ lang: propLang, onRegisterReload }) {
   const [tab, setTab] = useState('analytics');
   const [lang, setLang] = useState(propLang || 'en');
   useEffect(() => { if(propLang) setLang(propLang); }, [propLang]);
@@ -378,6 +378,10 @@ export default function MeetingDashboard({ lang: propLang }) {
   }, [filters]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (onRegisterReload) onRegisterReload(load);
+  }, [load, onRegisterReload]);
 
   const insights = useMemo(() => generateInsights(analytics, meetings), [analytics, meetings]);
 
