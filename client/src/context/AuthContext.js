@@ -5,7 +5,7 @@ import { login as apiLogin, getMe } from '../api';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user,    setUser]    = useState(() => JSON.parse(localStorage.getItem('user') || 'null'));
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || 'null'));
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -21,9 +21,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (username, password) => {
-    const r = await apiLogin({ username, password });
-    localStorage.setItem('token', r.data.token);
-    localStorage.setItem('user',  JSON.stringify(r.data.user));
+    const r = await apiLogin(username, password);
+
+    localStorage.setItem('slt_token', r.data.token);
+    localStorage.setItem('slt_user', JSON.stringify(r.data.user));
+
     setUser(r.data.user);
     return r.data.user;
   };
